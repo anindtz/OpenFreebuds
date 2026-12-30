@@ -13,11 +13,12 @@ from openfreebuds.utils.logger import create_logger
 from openfreebuds_qt.app.dialog.manual_connect import OfbQtManualConnectDialog
 from openfreebuds_qt.app.dialog.rpc_config import OfbQtRpcConfig
 from openfreebuds_qt.app.helper import OfbQtSettingsTabHelper
+from openfreebuds_qt.app.style import page_style
 from openfreebuds_qt.app.helper.device_control_view_helper import OfbQtDeviceControlViewHelper
 from openfreebuds_qt.app.helper.update_widget_helper import OfbQtUpdateWidgetHelper
 from openfreebuds_qt.app.module import OfbQtAboutModule, OfbQtSoundQualityModule, OfbQtLinuxExtrasModule, \
     OfbQtHotkeysModule, OfbQtGesturesModule, OfbQtDualConnectModule, OfbQtDeviceOtherSettingsModule, \
-    OfbQtDeviceInfoModule, OfbQtCommonModule, OfbQtChooseDeviceModule, OfbQtUiSettingsModule, OfbQtAutomationModule
+    OfbQtDeviceInfoModule, OfbQtCommonModule, OfbQtChooseDeviceModule, OfbQtUiSettingsModule, OfbQtAutomationModule, OfbQtHomeModule
 from openfreebuds_qt.config import ConfigLock, OfbQtConfigParser
 from openfreebuds_qt.app.module.tray_battery import OfbQtTrayBatteryModule
 from openfreebuds_qt.constants import ASSETS_PATH, LINK_RPC_HELP, LINK_WEBSITE_HELP, WIN32_BODY_STYLE
@@ -43,6 +44,8 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self.setWindowIcon(QIcon(str(ASSETS_PATH / "pw.mmk.OpenFreebuds.png")))
         if sys.platform == "win32":
             self.body_content.setStyleSheet(WIN32_BODY_STYLE)
+        else:
+            self.body_content.setStyleSheet(page_style(self.palette()))
 
         # Extras button
         self.extra_options_button.setIcon(
@@ -67,7 +70,14 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self._update_check_task: Optional[asyncio.Task] = None
         self._ui_modules: list[OfbQtCommonModule] = []
 
+        # Custom: sidebar is navigation only, Home page holds device controls
+        self.scrollArea.setMinimumWidth(230)
+        self.scrollArea.setMaximumWidth(230)
+        self.device_name_view.setWordWrap(True)
+        self.control_root.setVisible(False)
+
         # Header section
+        self._attach_module(self.tr("Home"), OfbQtHomeModule(self.tabs.root, self.ctx), title=False)
         if self.ctx.ofb.role == "standalone":
             self._attach_module(self.tr("Select device"), OfbQtChooseDeviceModule(self.tabs.root, self.ctx))
 
@@ -92,7 +102,7 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self._attach_module(self.tr("About…"), OfbQtAboutModule(self.tabs.root, self.ctx))
 
         # Finish
-        self.default_tab = 2, 0
+        self.default_tab = 0, 0
         self.tabs.finalize_list()
         self.tabs.set_active_tab(*self.default_tab)
 
@@ -172,8 +182,8 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self.show()
         self._update_check_task = asyncio.create_task(self.ctx.updater_service.check_now())
 
-    def _attach_module(self, label: str, module: OfbQtCommonModule):
-        entry = self.tabs.add_tab(label, module)
+    def _attach_module(self, label: str, module: OfbQtCommonModule, title: bool = True):
+        entry = self.tabs.add_tab(label, module, title=title)
         self._ui_modules.append(module)
         module.list_item = entry.list_item
 
@@ -187,6 +197,7 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
             self._device_section_set_visible(visible)
 
         await self.control_view.update_ui(event)
+        self.control_root.setVisible(False)
 
         for mod in self._ui_modules:
             try:

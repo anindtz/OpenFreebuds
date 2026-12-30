@@ -52,8 +52,8 @@ modules:
       - rm -rf /app/bin/just justfile dist
     sources:
       - type: file
-        dest: justfile
-        path: ../../scripts/base.justfile
+        dest-filename: justfile
+        path: ../../scripts/base.just
       - type: dir
         dest: dist/
         path: ../../dist

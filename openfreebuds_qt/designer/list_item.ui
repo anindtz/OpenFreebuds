@@ -14,16 +14,18 @@
    <string notr="true">Form</string>
   </property>
   <property name="autoFillBackground">
-   <bool>true</bool>
+   <bool>false</bool>
   </property>
   <property name="styleSheet">
    <string notr="true">QLabel {
 	padding: 8px 12px;
-	background: palette(base);
+	margin: 1px 10px;
+	border-radius: 8px;
+	background: transparent;
 }
 
 QLabel:hover {
-	background: palette(alternate-base );
+	background: palette(alternate-base);
 }
 
 QLabel[itemActive=&quot;true&quot;],
@@ -31,6 +33,7 @@ QLabel:hover[itemActive=&quot;true&quot;],
 QLabel:focus {
 	background: palette(highlight);
 	color: palette(highlighted-text);
+	font-weight: 600;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">

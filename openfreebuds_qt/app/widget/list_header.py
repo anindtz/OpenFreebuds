@@ -5,8 +5,8 @@ class OfbQListHeader(QLabel):
     def __init__(self, parent: QWidget, text: str = ""):
         super().__init__(parent)
         self.setStyleSheet("font-weight: bold;"
-                           "font-size: 14px;"
-                           "padding: 8px 12px;"
+                           "font-size: 11px;"
+                           "padding: 16px 22px 6px 22px;"
                            "color: palette(highlight)")
         self.setText(text)
 

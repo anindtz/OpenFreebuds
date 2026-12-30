@@ -10,3 +10,4 @@ from .hotkeys_module import OfbQtHotkeysModule
 from .linux_related import OfbQtLinuxExtrasModule
 from .sound_quality import OfbQtSoundQualityModule
 from .ui_settings import OfbQtUiSettingsModule
+from .home import OfbQtHomeModule

@@ -2,7 +2,7 @@ from typing import Optional
 
 from PyQt6.QtCore import pyqtSlot, Qt
 from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import QWidget, QBoxLayout
+from PyQt6.QtWidgets import QWidget, QBoxLayout, QScrollArea, QLabel, QVBoxLayout, QFrame
 
 from openfreebuds_qt.utils.qt_utils import widget_with_layout
 from openfreebuds_qt.app.widget import OfbQListItem
@@ -68,7 +68,32 @@ class OfbQtSettingsTabHelper:
     def active_tab(self):
         return self._active_entry
 
-    def add_tab(self, label: str, content: QWidget):
+    def _wrap_page(self, label: str, content: QWidget, title: bool = True) -> QWidget:
+        # Page frame: title + padded, scrollable body around the settings module
+        scroll = QScrollArea(self.root)
+        scroll.setObjectName("page_scroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget(scroll)
+        body.setObjectName("page_scroll_body")
+        lay = QVBoxLayout(body)
+        if title:
+            lay.setContentsMargins(28, 22, 28, 24)
+            lay.setSpacing(10)
+            title_label = QLabel(label.rstrip("…").rstrip("."), body)
+            title_label.setObjectName("page_title")
+            lay.addWidget(title_label)
+        else:
+            lay.setContentsMargins(0, 0, 0, 0)
+        content.setParent(body)
+        lay.addWidget(content)
+        lay.addStretch(1)
+        scroll.setWidget(body)
+        return scroll
+
+    def add_tab(self, label: str, content: QWidget, wrap: bool = True, title: bool = True):
+        if wrap:
+            content = self._wrap_page(label, content, title)
         section_num = len(self._sections) - 1
         tab = len(self._sections[section_num].items)
         entry = OfbQtSettingsTabHelper.Entry(label=label,
